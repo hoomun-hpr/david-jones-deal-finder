@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>David Jones Deal Finder — True Savings & Live Market Check</title>
+  <style>
+    :root {
+      --bg: #f5f5f2;
+      --surface: #ffffff;
+      --ink: #141414;
+      --muted: #636360;
+      --border: #e3e3dd;
+      --accent: #111111;
+      --red: #c81e1e;
+      --green: #0f766e;
+      --green-bg: #e6f6f4;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 0;
+    }
+    .brand-title h1 {
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #eeeeea; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #2c2c2c; }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+    input[type="file"] { display: none; }
+
+    /* Quick Preset Bar */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 12px;
+    }
+    .presets-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .preset-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-chip:hover { border-color: #888; }
+    .preset-chip.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .filter-row {
+      display: grid;
+      grid-template-columns: 2fr 1.3fr 1.4fr;
+      gap: 14px;
+      align-items: end;
+    }
+    @media (max-width: 860px) {
+      .filter-row { grid-template-columns: 1fr; }
+    }
+    label.field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fafafa;
+      color: var(--ink);
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--red);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .stats-bar strong { color: var(--ink); }
+    .source-tag {
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.06);
+    }
+    .card.is-starred {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1px #f59e0b;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f1f1ec;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badges-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .discount-badge {
+      background: var(--red);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .star-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      padding: 2px 7px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .star-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+    .brand {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #444;
+      margin-top: 10px;
+    }
+    .title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .sizes {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Market Reality Check Box */
+    .reality-box {
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+      border: 1px solid transparent;
+    }
+    .reality-true {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: #99f6e4;
+    }
+    .reality-match {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: #fde68a;
+    }
+    .reality-overpriced {
+      background: #fef2f2;
+      color: var(--red);
+      border-color: #fecaca;
+    }
+    .reality-unknown {
+      background: #f4f4f1;
+      color: var(--muted);
+    }
+    .reality-title {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .sale-price {
+      font-size: 1.32rem;
+      font-weight: 800;
+    }
+    .rrp {
+      font-size: 0.86rem;
+      color: #888;
+      text-decoration: line-through;
+    }
+    .savings-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .primary-row {
+      display: flex;
+      gap: 6px;
+    }
+    .primary-row .btn { flex: 1; }
+    .live-check-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .live-btn {
+      font-size: 0.72rem;
+      padding: 5px 4px;
+      border-radius: 6px;
+      border: 1px solid #dbeafe;
+      background: var(--blue-bg);
+      color: var(--blue);
+      text-align: center;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .live-btn:hover { background: #dbeafe; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand-title">
+        <h1>David Jones Deal Finder <span style="font-size:0.75rem;background:#111;color:#fff;padding:2px 7px;border-radius:6px;">v2 Market Check</span></h1>
+        <p>Separate genuine outlier markdowns from standard store-wide promos</p>
+      </div>
+      <div class="header-actions">
+        <label class="btn btn-primary" for="jsonUpload">Load Live deals.json</label>
+        <input type="file" id="jsonUpload" accept=".json" />
+        <button class="btn" id="exportSavedBtn" type="button">Export Shortlist (<span id="savedCount">0</span>)</button>
+        <button class="btn" id="resetBtn" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1-Click Deal Presets -->
+    <div class="presets-bar" id="presetsBar">
+      <span class="presets-label">Quick Hunt:</span>
+      <button type="button" class="preset-chip active" data-preset="all">All Clearance</button>
+      <button type="button" class="preset-chip" data-preset="true-steals">True Steals (Beats Market + 75% Off)</button>
+      <button type="button" class="preset-chip" data-preset="beats-market">Beats Outside Retailers</button>
+      <button type="button" class="preset-chip" data-preset="under-30">Under A$30</button>
+      <button type="button" class="preset-chip" data-preset="saved">Shortlisted ★</button>
+    </div>
+
+    <section class="controls-panel">
+      <div>
+        <span class="field-label">Top Categories</span>
+        <div class="categories" id="categoryBar"></div>
+      </div>
+
+      <div class="filter-row">
+        <div>
+          <label class="field-label" for="searchInput">Search Brand, Item or Size</label>
+          <input type="text" id="searchInput" placeholder="e.g. Decjuba, Digel, Linen, King..." />
+        </div>
+
+        <div>
+          <label class="field-label" for="sortSelect">Sort By</label>
+          <select id="sortSelect">
+            <option value="true-edge">Biggest Real Edge vs Market ($)</option>
+            <option value="pct-desc">Highest % Off RRP</option>
+            <option value="dollar-desc">Biggest $ Saving vs RRP</option>
+            <option value="price-asc">Lowest Sale Price</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="slider-header">
+            <span>MIN DISCOUNT OFF RRP</span>
+            <span id="minDiscountLabel">0%+ off</span>
+          </div>
+          <input type="range" id="discountSlider" min="0" max="90" step="5" value="0" />
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-bar">
+      <div id="statsText">Showing <strong>0</strong> deals</div>
+      <div class="source-tag" id="sourceTag">Source: Snapshot + Market Benchmarks</div>
+    </div>
+
+    <section class="grid" id="dealsGrid"></section>
+  </main>
+
+  <script>
+    const SAMPLE_DEALS = [
+  {
+    "brand": "Decjuba",
+    "name": "Amy Off Shoulder Twist Top (Cappuccino, Size M)",
+    "category": "Women's",
+    "salePrice": 7.0,
+    "rrp": 69.95,
+    "discountPct": 90,
+    "marketLowest": 19.95,
+    "marketSource": "Decjuba Outlet / Market Avg",
+    "sizes": "M, L",
+    "url": "https://www.davidjones.com/search?q=Decjuba+Amy+Off+Shoulder+Twist+Top"
+  },
+  {
+    "brand": "Simone Perele",
+    "name": "Saga Bikini Brief (Lipstick, Size 18 AU)",
+    "category": "Swimwear & Lingerie",
+    "salePrice": 10.0,
+    "rrp": 99.95,
+    "discountPct": 90,
+    "marketLowest": 29.95,
+    "marketSource": "Myer / Bendon Clearance",
+    "sizes": "Select Sizes",
+    "url": "https://www.davidjones.com/search?q=Simone+Perele+Saga+Bikini+Brief"
+  },
+  {
+    "brand": "M&S",
+    "name": "Linen V-Neck Mini Dress (Ivory, Size L)",
+    "category": "Women's",
+    "salePrice": 17.7,
+    "rrp": 119.95,
+    "discountPct": 85,
+    "marketLowest": 59.0,
+    "marketSource": "Marks & Spencer AU",
+    "sizes": "XS - L",
+    "url": "https://www.davidjones.com/search?q=M%26S+Linen+V-Neck+Mini+Dress"
+  },
+  {
+    "brand": "Digel",
+    "name": "Kai Slim Fit Trouser (Soft Pink, Size 56 EU)",
+    "category": "Men's",
+    "salePrice": 59.7,
+    "rrp": 349.0,
+    "discountPct": 83,
+    "marketLowest": 199.0,
+    "marketSource": "Menswear Tailors AU",
+    "sizes": "56 EU",
+    "url": "https://www.davidjones.com/search?q=Digel+Kai+Slim+Fit+Trouser"
+  },
+  {
+    "brand": "Digel",
+    "name": "Kai Prince of Wales Check Slim Fit Trouser (Grey, Size 58 EU)",
+    "category": "Men's",
+    "salePrice": 74.7,
+    "rrp": 425.0,
+    "discountPct": 82,
+    "marketLowest": 249.0,
+    "marketSource": "Menswear Tailors AU",
+    "sizes": "58 EU",
+    "url": "https://www.davidjones.com/search?q=Digel+Kai+Prince+of+Wales+Check+Slim+Fit+Trouser"
+  },
+  {
+    "brand": "Sunseeker",
+    "name": "Delight Multi Bar Bra (Ink, Size 18 AU)",
+    "category": "Swimwear & Lingerie",
+    "salePrice": 20.7,
+    "rrp": 99.95,
+    "discountPct": 79,
+    "marketLowest": 69.0,
+    "marketSource": "Oz Resort / Swimwear Galore",
+    "sizes": "8 - 18 AU",
+    "url": "https://www.davidjones.com/search?q=Sunseeker+Delight+Multi+Bar+Bra"
+  },
+  {
+    "brand": "David Jones Collection",
+    "name": "Relaxed Denim Pant (Blue Denim)",
+    "category": "Women's",
+    "salePrice": 59.0,
+    "rrp": 129.0,
+    "discountPct": 54,
+    "marketLowest": 59.0,
+    "marketSource": "House Brand / Standard Sale",
+    "sizes": "14, 16 AU",
+    "url": "https://www.davidjones.com/search?q=David+Jones+Collection+Relaxed+Denim+Pant"
+  },
+  {
+    "brand": "David Jones Collection",
+    "name": "400TC Bamboo Cotton Sateen King Sheet Set (Moss/Clay)",
+    "category": "Homewares",
+    "salePrice": 149.97,
+    "rrp": 299.95,
+    "discountPct": 50,
+    "marketLowest": 149.0,
+    "marketSource": "Standard 50% Promo",
+    "sizes": "King",
+    "url": "https://www.davidjones.com/search?q=David+Jones+Collection+400TC+Bamboo+Cotton+Sateen+King+Sheet+Set"
+  },
+  {
+    "brand": "Araminta James",
+    "name": "Mallorca Trackpant (Ballet Pink, Size 12 AU)",
+    "category": "Women's",
+    "salePrice": 79.5,
+    "rrp": 159.0,
+    "discountPct": 50,
+    "marketLowest": 79.5,
+    "marketSource": "Araminta James / Iconic",
+    "sizes": "12 AU",
+    "url": "https://www.davidjones.com/search?q=Araminta+James+Mallorca+Trackpant"
+  },
+  {
+    "brand": "Seed Heritage",
+    "name": "Linen V Neck Button Mini Dress (Black)",
+    "category": "Women's",
+    "salePrice": 69.95,
+    "rrp": 99.95,
+    "discountPct": 30,
+    "marketLowest": 41.97,
+    "marketSource": "Seed Heritage Direct",
+    "sizes": "4 - 18 AU",
+    "url": "https://www.davidjones.com/search?q=Seed+Heritage+Linen+V+Neck+Button+Mini+Dress"
+  }
+];
+
+    let deals = [...SAMPLE_DEALS];
+    let selectedCategory = "All";
+    let activePreset = "all";
+    let minDiscount = 0;
+    let savedIds = new Set(JSON.parse(localStorage.getItem("dj_saved_deals") || "[]"));
+
+    const categoryBar = document.getElementById("categoryBar");
+    const presetsBar = document.getElementById("presetsBar");
+    const dealsGrid = document.getElementById("dealsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const discountSlider = document.getElementById("discountSlider");
+    const minDiscountLabel = document.getElementById("minDiscountLabel");
+    const statsText = document.getElementById("statsText");
+    const sourceTag = document.getElementById("sourceTag");
+    const jsonUpload = document.getElementById("jsonUpload");
+    const resetBtn = document.getElementById("resetBtn");
+    const exportSavedBtn = document.getElementById("exportSavedBtn");
+    const savedCountEl = document.getElementById("savedCount");
+
+    function getDealId(d) {
+      return `${d.brand}::${d.name}`;
+    }
+
+    function updateSavedCount() {
+      savedCountEl.textContent = savedIds.size;
+      localStorage.setItem("dj_saved_deals", JSON.stringify(Array.from(savedIds)));
+    }
+
+    function getCategories() {
+      const cats = new Set(deals.map(d => d.category || "Other"));
+      return ["All", ...Array.from(cats).sort()];
+    }
+
+    function renderCategories() {
+      const cats = getCategories();
+      if (!cats.includes(selectedCategory)) selectedCategory = "All";
+      categoryBar.innerHTML = cats.map(cat =>
+        `<button type="button" class="pill ${cat === selectedCategory ? 'active' : ''}" data-cat="${cat}">${cat}</button>`
+      ).join("");
+
+      categoryBar.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderDeals();
+        });
+      });
+    }
+
+    function analyzeMarket(d) {
+      const sale = Number(d.salePrice || 0);
+      const market = Number(d.marketLowest || 0);
+      if (!market || market <= 0) {
+        return {
+          status: "unknown",
+          edge: 0,
+          css: "reality-unknown",
+          label: "No external benchmark yet",
+          detail: "Use Live Check buttons below to verify outside DJ."
+        };
+      }
+      const diff = market - sale;
+      if (diff >= 5) {
+        return {
+          status: "true",
+          edge: diff,
+          css: "reality-true",
+          label: `✓ Real Outlier Deal: A$${diff.toFixed(2)} cheaper than market`,
+          detail: `Next best outside DJ: ~A$${market.toFixed(2)} (${d.marketSource || 'AU Retailers'})`
+        };
+      } else if (diff >= -2) {
+        return {
+          status: "match",
+          edge: diff,
+          css: "reality-match",
+          label: `≈ Standard Market Sale (Same price elsewhere)`,
+          detail: `Also ~A$${market.toFixed(2)} at ${d.marketSource || 'other retailers'}`
+        };
+      } else {
+        return {
+          status: "overpriced",
+          edge: diff,
+          css: "reality-overpriced",
+          label: `✕ Cheaper Elsewhere by A$${Math.abs(diff).toFixed(2)}`,
+          detail: `Found around A$${market.toFixed(2)} at ${d.marketSource || 'competitors'}`
+        };
+      }
+    }
+
+    function renderDeals() {
+      const query = searchInput.value.trim().toLowerCase();
+      const sortBy = sortSelect.value;
+
+      let filtered = deals.filter(d => {
+        const matchCat = selectedCategory === "All" || d.category === selectedCategory;
+        const pct = Number(d.discountPct ?? Math.round(((d.rrp - d.salePrice) / d.rrp) * 100));
+        const matchPct = pct >= minDiscount;
+        const haystack = `${d.brand || ''} ${d.name || ''} ${d.category || ''} ${d.sizes || ''}`.toLowerCase();
+        const matchSearch = !query || haystack.includes(query);
+
+        const marketInfo = analyzeMarket(d);
+        let matchPreset = true;
+        if (activePreset === "true-steals") {
+          matchPreset = marketInfo.status === "true" && pct >= 75;
+        } else if (activePreset === "beats-market") {
+          matchPreset = marketInfo.status === "true";
+        } else if (activePreset === "under-30") {
+          matchPreset = Number(d.salePrice || 0) <= 30;
+        } else if (activePreset === "saved") {
+          matchPreset = savedIds.has(getDealId(d));
+        }
+
+        return matchCat && matchPct && matchSearch && matchPreset;
+      });
+
+      filtered.sort((a, b) => {
+        const saveA = (a.rrp || 0) - (a.salePrice || 0);
+        const saveB = (b.rrp || 0) - (b.salePrice || 0);
+        const edgeA = analyzeMarket(a).edge;
+        const edgeB = analyzeMarket(b).edge;
+
+        if (sortBy === "true-edge") return edgeB - edgeA || (b.discountPct || 0) - (a.discountPct || 0);
+        if (sortBy === "pct-desc") return (b.discountPct || 0) - (a.discountPct || 0);
+        if (sortBy === "dollar-desc") return saveB - saveA;
+        if (sortBy === "price-asc") return (a.salePrice || 0) - (b.salePrice || 0);
+        return 0;
+      });
+
+      const trueCount = filtered.filter(d => analyzeMarket(d).status === "true").length;
+      statsText.innerHTML = `Showing <strong>${filtered.length}</strong> item${filtered.length === 1 ? '' : 's'} &middot; <strong>${trueCount}</strong> verified cheaper than outside retailers`;
+
+      if (!filtered.length) {
+        dealsGrid.innerHTML = `<div class="empty">No items match this filter combination. Try switching the Quick Hunt preset or lowering the discount slider.</div>`;
+        return;
+      }
+
+      dealsGrid.innerHTML = filtered.map(d => {
+        const id = getDealId(d);
+        const isSaved = savedIds.has(id);
+        const sale = Number(d.salePrice || 0);
+        const rrp = Number(d.rrp || 0);
+        const save = Math.max(0, rrp - sale);
+        const pct = d.discountPct ?? (rrp > 0 ? Math.round((save / rrp) * 100) : 0);
+        const market = analyzeMarket(d);
+
+        const cleanQuery = `${d.brand || ''} ${d.name || ''}`.replace(/\(.*?\)/g, "").trim();
+        const encodedQ = encodeURIComponent(cleanQuery);
+
+        const djUrl = d.url || `https://www.davidjones.com/search?q=${encodedQ}`;
+        const googleShopUrl = `https://www.google.com.au/search?tbm=shop&q=${encodedQ}`;
+        const iconicUrl = `https://www.theiconic.com.au/catalog/?q=${encodedQ}`;
+        const myerUrl = `https://www.myer.com.au/search?query=${encodedQ}`;
+
+        return `
+          <article class="card ${isSaved ? 'is-starred' : ''}">
+            <div>
+              <div class="card-top">
+                <span class="cat-tag">${d.category || 'Clearance'}</span>
+                <div class="badges-right">
+                  <span class="discount-badge">${pct}% OFF</span>
+                  <button type="button" class="star-btn ${isSaved ? 'active' : ''}" data-id="${id}" title="Shortlist deal">★</button>
+                </div>
+              </div>
+              <div class="brand">${d.brand || 'David Jones'}</div>
+              <div class="title">${d.name || 'Clearance Item'}</div>
+              ${d.sizes ? `<div class="sizes">Sizes: ${d.sizes}</div>` : ''}
+
+              <div class="reality-box ${market.css}">
+                <span class="reality-title">${market.label}</span>
+                <span>${market.detail}</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="price-row">
+                <span class="sale-price">A$${sale.toFixed(2)}</span>
+                ${rrp > sale ? `<span class="rrp">RRP A$${rrp.toFixed(2)}</span>` : ''}
+              </div>
+              <div class="savings-sub">A$${save.toFixed(2)} off David Jones ticket price</div>
+
+              <div class="card-actions">
+                <div class="primary-row">
+                  <a class="btn btn-primary" href="${djUrl}" target="_blank" rel="noopener noreferrer">Check Stock at DJ</a>
+                </div>
+                <div class="live-check-row">
+                  <a class="live-btn" href="${googleShopUrl}" target="_blank" rel="noopener noreferrer">Google AU ↗</a>
+                  <a class="live-btn" href="${iconicUrl}" target="_blank" rel="noopener noreferrer">THE ICONIC ↗</a>
+                  <a class="live-btn" href="${myerUrl}" target="_blank" rel="noopener noreferrer">Myer AU ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      dealsGrid.querySelectorAll(".star-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          if (savedIds.has(id)) savedIds.delete(id);
+          else savedIds.add(id);
+          updateSavedCount();
+          renderDeals();
+        });
+      });
+    }
+
+    presetsBar.querySelectorAll(".preset-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        activePreset = chip.dataset.preset;
+        presetsBar.querySelectorAll(".preset-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        renderDeals();
+      });
+    });
+
+    searchInput.addEventListener("input", renderDeals);
+    sortSelect.addEventListener("change", renderDeals);
+    discountSlider.addEventListener("input", (e) => {
+      minDiscount = Number(e.target.value);
+      minDiscountLabel.textContent = `${minDiscount}%+ off`;
+      renderDeals();
+    });
+
+    jsonUpload.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+if (!Array.isArray(parsed)) throw new Error("JSON must be an array.");
+          deals = parsed.map(d => {
+            const sale = Number(d.salePrice ?? d.sale_price ?? 0);
+            const rrp = Number(d.rrp ?? d.was_price ?? 0);
+            const pct = Number(
+              d.discountPct ??
+              d.discount_pct ??
+              (rrp > 0 ? Math.round(((rrp - sale) / rrp) * 100) : 0)
+            );
+            return {
+              ...d,
+              salePrice: sale,
+              rrp: rrp,
+              discountPct: pct,
+              marketLowest: Number(d.marketLowest ?? d.market_lowest ?? 0),
+              marketSource: d.marketSource || d.market_source || "",
+              sizes: d.sizes || d.extra_offer || ""
+            };
+          });
+          sourceTag.textContent = `Source: ${file.name} (${deals.length} items)`;
+          renderCategories();
+          renderDeals();
+        } catch (err) {
+          alert("Could not load JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    exportSavedBtn.addEventListener("click", () => {
+      const savedItems = deals.filter(d => savedIds.has(getDealId(d)));
+      if (!savedItems.length) {
+        alert("Click the ★ icon on any deal card to shortlist items first.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(savedItems, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dj-shortlist.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      deals = [...SAMPLE_DEALS];
+      sourceTag.textContent = "Source: Snapshot + Market Benchmarks";
+      searchInput.value = "";
+      minDiscount = 0;
+      discountSlider.value = 0;
+      minDiscountLabel.textContent = "0%+ off";
+      selectedCategory = "All";
+      activePreset = "all";
+      presetsBar.querySelectorAll(".preset-chip").forEach(c => c.classList.toggle("active", c.dataset.preset === "all"));
+      renderCategories();
+      renderDeals();
+    });
+
+    updateSavedCount();
+    renderCategories();
+    renderDeals();
+  </script>
+</body>
+</html>
